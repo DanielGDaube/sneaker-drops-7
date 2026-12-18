@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -52,6 +53,8 @@ public class SneakerController {
 
     @PostMapping
     public ResponseEntity<Sneaker> create(@Valid @RequestBody Sneaker sneaker) {
+        checkReleaseYear(sneaker);
+
         Sneaker saved = sneakerService.create(sneaker);
 
         if (saved == null){
@@ -63,10 +66,12 @@ public class SneakerController {
 
     @PutMapping("/{id}")
     public Sneaker update(@PathVariable int id, @Valid @RequestBody Sneaker sneaker) {
+        checkReleaseYear(sneaker);
+
         Sneaker updated = sneakerService.update(id, sneaker);
 
         if (updated == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No game with id " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id " + id);
         }
 
         return updated;
@@ -77,9 +82,15 @@ public class SneakerController {
         boolean deleted = sneakerService.delete(id);
 
         if (!deleted) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No game with id " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id " + id);
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    private void checkReleaseYear(Sneaker sneaker){
+        if (sneaker.getReleaseYear() > LocalDateTime.now().getYear() + 1){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Release year cannot be later than " + (LocalDateTime.now().getYear() + 1));
+        }
     }
 }
