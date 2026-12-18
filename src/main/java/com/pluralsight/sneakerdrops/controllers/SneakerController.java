@@ -57,7 +57,7 @@ public class SneakerController {
     }
 
     @PutMapping("/{id}")
-    public Sneaker update(@PathVariable int id, @RequestBody Sneaker sneaker) {
+    public Sneaker update(@PathVariable int id, @Valid @RequestBody Sneaker sneaker) {
         Sneaker updated = sneakerService.update(id, sneaker);
 
         if (updated == null) {
