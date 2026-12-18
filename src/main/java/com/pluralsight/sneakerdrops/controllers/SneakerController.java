@@ -53,6 +53,11 @@ public class SneakerController {
     @PostMapping
     public ResponseEntity<Sneaker> create(@Valid @RequestBody Sneaker sneaker) {
         Sneaker saved = sneakerService.create(sneaker);
+
+        if (saved == null){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, sneaker.getModel() + " already present in database");
+        }
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
